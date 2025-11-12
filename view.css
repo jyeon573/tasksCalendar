@@ -1,0 +1,701 @@
+/************ Base ************/
+.tasksCalendar span { display: contents; }
+
+.tasksCalendar .buttons {
+  cursor: default;
+  width: 100%;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  margin-bottom: 6px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 12px;
+}
+
+.tasksCalendar button {
+  background: var(--background-secondary, rgba(255,255,255,.06));
+  border: 1px solid var(--nav-item-background-active, rgba(255,255,255,.14));
+  color: var(--icon-color, #ECEFF4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 9px;
+  height: 36px;
+  min-width: 36px;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: none;
+  padding: 0 12px;
+  outline: none;
+  user-select: none;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+body:not(.is-mobile) .tasksCalendar button:hover {
+  background: var(--background-modifier-hover, rgba(255,255,255,.10));
+}
+
+.tasksCalendar svg {
+  width: var(--icon-size, 18px);
+  height: var(--icon-size, 18px);
+  stroke-width: var(--icon-stroke, 1.8);
+}
+
+/* Active state by view */
+.tasksCalendar[view='list']  button.listView,
+.tasksCalendar[view='week']  button.weekView,
+.tasksCalendar[view='month'] button.monthView,
+.tasksCalendar.filter         button.filter {
+  background: var(--background-modifier-active-hover);
+  color: #fff;
+}
+
+/************ Toolbar order helpers ************/
+/* 가운데 Month Year 표시 */
+.tasksCalendar .current {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 12px;
+  padding: 6px 16px;
+}
+.tasksCalendar .current span:first-child { /* Month */
+  font-size: 26px; font-weight: 800; color: #fff; letter-spacing: .2px;
+}
+.tasksCalendar .current span:last-child {  /* Year */
+  font-size: 20px; font-weight: 700; color: #AEB6C3;
+}
+
+/* 이전/다음 화살표는 텍스트 글리프로(이벤트 안 가림) */
+.tasksCalendar button.previous::before { content: "‹"; font-size: 20px; }
+.tasksCalendar button.next::before     { content: "›"; font-size: 20px; }
+
+/************ View buttons (Month / Week / Day) ************/
+/* Month는 원래 SVG 사용 */
+.tasksCalendar button.monthView svg { display: inline !important; }
+
+/* Week/Day는 테마 아이콘 제거 + 텍스트 라벨 부여 */
+.tasksCalendar button.weekView svg,
+.tasksCalendar button.listView svg { display: none !important; }
+
+.tasksCalendar button.weekView { position: relative; }
+.tasksCalendar button.listView { position: relative; }
+.tasksCalendar button.weekView::after { content: "Week"; }
+.tasksCalendar button.listView::after { content: "Day";  }
+
+/* 세그먼트처럼 보이게(옵션) */
+.tasksCalendar .monthView.viewBtn { border-top-left-radius: 9px; border-bottom-left-radius: 9px; }
+.tasksCalendar .listView.viewBtn  { border-top-right-radius: 9px; border-bottom-right-radius: 9px; }
+.tasksCalendar .viewBtn + .viewBtn { border-left: none; }
+
+/************ Rightmost “전체 일정(데일리 노트)” = 세 줄 아이콘 ************/
+.tasksCalendar button.dailyNote svg { display: inline !important; }
+
+/************ Popups ************/
+.tasksCalendar .statisticPopup,
+.tasksCalendar .weekViewContext {
+  display: none;
+  position: absolute;
+  z-index: 99;
+  margin: 0 !important;
+  padding: 2px !important;
+  width: auto;
+  height: auto;
+  list-style: none;
+  font-size: 10px;
+  background: var(--background-secondary);
+  border: 1px solid var(--nav-item-background-active);
+  border-radius: 5px;
+  box-shadow: 0 0 10px 0 var(--nav-item-background-active);
+}
+.tasksCalendar .statisticPopup { right: 0; }
+.tasksCalendar .weekViewContext { left: 65px; }
+
+.tasksCalendar .statisticPopup.active,
+.tasksCalendar .weekViewContext.active { display: block; }
+
+.tasksCalendar .statisticPopup:before,
+.tasksCalendar .weekViewContext:before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  width: 0; height: 0;
+  border-style: solid;
+  border-width: 0 10px 10px 10px;
+  border-color: transparent transparent var(--background-secondary) transparent;
+}
+.tasksCalendar .statisticPopup:before { right: 5px; }
+.tasksCalendar .weekViewContext:before { left: 5px; }
+
+.tasksCalendar .statisticPopup li,
+.tasksCalendar .weekViewContext li {
+  display: flex; align-items: center;
+  height: auto;
+  font-size: 14px;
+  color: var(--text-normal);
+  padding: 5px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.tasksCalendar .statisticPopup li.active,
+.tasksCalendar .weekViewContext li.active {
+  background: var(--background-modifier-active-hover);
+  color: var(--icon-color-active) !important;
+}
+body:not(.is-mobile) .tasksCalendar .statisticPopup li:not(.active):hover,
+body:not(.is-mobile) .tasksCalendar .weekViewContext li:not(.active):hover {
+  background: var(--background-modifier-hover);
+}
+.tasksCalendar .statisticPopup li.break,
+.tasksCalendar .weekViewContext li.break {
+  height: 1px !important;
+  background: var(--nav-item-background-active);
+  margin: 2px 5px !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
+
+/************ Grids & Cells ************/
+.tasksCalendar .grid,
+.tasksCalendar .list {
+  overflow: hidden;
+  cursor: default;
+  width: 100%;
+  height: 75vh;
+}
+.tasksCalendar .list { overflow-y: auto; }
+
+.tasksCalendar .cell {
+  z-index: 1;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: 1fr;
+  overflow: hidden;
+  margin: 1px 0;
+}
+.tasksCalendar .cellContent {
+  overflow-x: hidden;
+  overflow-y: auto;
+  align-content: start;
+  padding: 1px 0;
+}
+.tasksCalendar .cellContent::-webkit-scrollbar { display: none; }
+
+.tasksCalendar .cellName {
+  display: block;
+  text-align: left;
+  margin: 0;
+  padding: 0 2px;
+  font-size: 14px;
+  font-weight: normal;
+  color: var(--text-normal);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  opacity: .8;
+}
+body:not(.is-mobile) .tasksCalendar .cellName:hover { opacity: 1; }
+
+/* Today & Sundays */
+.tasksCalendar .cell.today .cellName {
+  font-weight: bold; color: var(--text-normal); opacity: 1;
+}
+.tasksCalendar .cell[data-weekday="0"].today .cellName,
+.tasksCalendar .gridHead[data-weekday="0"] { color: var(--icon-color-active); }
+.tasksCalendar[view='month'] .cell.today,
+.tasksCalendar[view='week']  .cell.today {
+  background: var(--background-modifier-active-hover) !important;
+  border: 1px solid hsla(var(--interactive-accent-hsl), .25) !important;
+  border-radius: 5px;
+}
+
+/************ Month view ************/
+.tasksCalendar[view='month'] .grid {
+  display: grid; gap: 4px;
+  grid-template-rows: 20px 1fr !important;
+  grid-template-columns: 1fr !important;
+}
+.tasksCalendar[view='month'] .gridHeads {
+  display: grid;
+  grid-template-columns: 20px 1fr 1fr 1fr 1fr 1fr 1fr 1fr !important;
+  width: 100%; height: 20px;
+  border: 1px solid var(--nav-item-background-active);
+  border-radius: 5px;
+}
+.tasksCalendar[view='month'] .gridHead {
+  display: inline; text-align: center;
+  height: 20px; line-height: 20px;
+  margin: 0; font-size: 10px; font-weight: bold;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.tasksCalendar[view='month'] .wrappers {
+  display: grid;
+  grid-template-rows: repeat(6, calc(100% / 6));
+  grid-template-columns: 1fr !important;
+  min-height: 0; height: calc(100% - 20px);
+  gap: 4px;
+  position: relative;
+}
+.tasksCalendar[view='month'] .wrapper {
+  z-index: 1; display: grid;
+  grid-template-rows: 1fr !important;
+  grid-template-columns: 22px 1fr 1fr 1fr 1fr 1fr 1fr 1fr !important;
+  width: 100%; height: 100%;
+  border: 1px solid var(--nav-item-background-active);
+  border-radius: 5px; overflow: hidden;
+}
+.tasksCalendar[view='month'] .wrapperButton {
+  display: flex; writing-mode: vertical-lr; transform: rotate(180deg);
+  align-items: center; justify-content: center; text-align: center;
+  width: 100%; background: var(--background-secondary);
+  font-size: 10px; color: var(--icon-color-active); cursor: pointer;
+}
+.tasksCalendar[view='month'] .wrapperButton:hover {
+  background: var(--background-modifier-hover);
+}
+.tasksCalendar[view='month'] .cell { margin: 0; }
+.tasksCalendar[view='month'] .prevMonth,
+.tasksCalendar[view='month'] .nextMonth { background: var(--background-secondary); }
+
+/************ Week view ************/
+.tasksCalendar[view='week'] .grid {
+  position: relative;
+  display: grid;
+  gap: 2px 4px;
+}
+.tasksCalendar[view='week'] .cell {
+  border: 1px solid var(--nav-item-background-active);
+  border-radius: 5px; overflow: hidden;
+}
+
+/************ List (Day) view ************/
+.tasksCalendar[view='list'] .list {
+  border: 1px solid var(--nav-item-background-active);
+  border-radius: 5px;
+}
+.tasksCalendar[view='list'] .list .task,
+.tasksCalendar[view='list'] .list .task.done,
+.tasksCalendar[view='list'] .list .task .note,
+.tasksCalendar[view='list'] .list .task.done .note { background: transparent !important; }
+
+.tasksCalendar[view='list'] .list .task .inner {
+  display: flex !important; flex-wrap: nowrap;
+  padding: 0 10px; white-space: nowrap;
+}
+.tasksCalendar[view='list'] .list .task .note { width: 150px; flex: 0 0 150px; display: inline-block; }
+.tasksCalendar[view='list'] .list .task .description { flex: 1 1 auto; }
+
+.tasksCalendar summary::marker,
+.tasksCalendar summary::-webkit-details-marker { display: none !important; content: "" !important; }
+
+.tasksCalendar[view='list'] details {
+  display: block; margin: 5px; overflow: hidden;
+  border: 1px solid var(--nav-item-background-active);
+  border-radius: 5px; background: var(--background-secondary);
+}
+.tasksCalendar[view='list'] details.today {
+  background: var(--background-modifier-active-hover);
+  border: 1px solid hsla(var(--interactive-accent-hsl), .25);
+}
+.tasksCalendar[view='list'] details.today summary { font-weight: bold; background: none; }
+.tasksCalendar[view='list'] summary { background: var(--background-secondary); padding: 0 10px; border-radius: 5px; }
+.tasksCalendar[view='list'] summary span.weekNr { font-size: 11px; color: var(--text-faint); }
+
+/************ Task item ************/
+.tasksCalendar .task {
+  display: block;
+  margin: 2px 2px;
+  padding: 0;
+  background: var(--task-background);
+  border-radius: 10px;
+  font-size: 14px;
+  opacity: 1;
+  box-shadow: none !important;
+}
+.tasksCalendar a { text-decoration: none !important; }
+
+.tasksCalendar .task .inner {
+  display: -webkit-box;
+  -webkit-line-clamp: 1; -webkit-box-orient: vertical;
+  overflow: hidden; text-overflow: ellipsis;
+  line-height: 1.3; border-radius: 3px;
+}
+.tasksCalendar .task .icon,
+.tasksCalendar .task .note { display: none !important; }
+
+.tasksCalendar .task .description {
+  display: inline; padding: 1px;
+  color: var(--task-color);
+}
+.tasksCalendar .task .description:before {
+  display: none; /* 칩 스타일에서는 숨김 */
+}
+
+.tasksCalendar .task.hide { opacity: .2; }
+.tasksCalendar .task.cancelled .description,
+.tasksCalendar .task.done .description {
+  text-decoration: line-through !important; color: var(--text-faint) !important;
+}
+.tasksCalendar .task.cancelled .note,
+.tasksCalendar .task.done .note {
+  background: var(--nav-item-background-active) !important;
+  color: var(--text-faint) !important;
+}
+
+/************ Options / filters ************/
+.tasksCalendar.noIcons .task .icon { display: none !important; }
+.tasksCalendar.noFilename .task .note { display: none !important; }
+
+.tasksCalendar.filter .task.done,
+.tasksCalendar.filter .task.cancelled { display: none !important; }
+.tasksCalendar.filter #statisticDone {
+  pointer-events: none !important; color: var(--text-faint) !important;
+}
+
+.tasksCalendar.noScheduled .task.scheduled { display: none !important; }
+.tasksCalendar.noStart     .task.start     { display: none !important; }
+.tasksCalendar.noDue       .task.due       { display: none !important; }
+.tasksCalendar.noDone      .task.done      { display: none !important; }
+.tasksCalendar.noProcess   .task.process   { display: none !important; }
+.tasksCalendar.noRecurrence .task.recurrence { display: none !important; }
+.tasksCalendar.noOverdue   .task.overdue   { display: none !important; }
+.tasksCalendar.noDailyNote .task.dailyNote { display: none !important; }
+
+.tasksCalendar.noCellNameEvent .cellName { pointer-events: none !important; }
+
+.tasksCalendar.noLayer .grid .wrappers:before,
+.tasksCalendar.noLayer .grid:before,
+.tasksCalendar.noLayer .list:before { display: none !important; }
+
+.tasksCalendar.focusDone .task { opacity: .25 !important; }
+.tasksCalendar.focusDone .task.done { opacity: 1 !important; }
+.tasksCalendar.focusDue .task { opacity: .25 !important; }
+.tasksCalendar.focusDue .task.due { opacity: 1 !important; }
+.tasksCalendar.focusOverdue .task { opacity: .25 !important; }
+.tasksCalendar.focusOverdue .task.overdue { opacity: 1 !important; }
+.tasksCalendar.focusStart .task { opacity: .25 !important; }
+.tasksCalendar.focusStart .task.start { opacity: 1 !important; }
+.tasksCalendar.focusScheduled .task { opacity: .25 !important; }
+.tasksCalendar.focusScheduled .task.scheduled { opacity: 1 !important; }
+.tasksCalendar.focusRecurrence .task { opacity: .25 !important; }
+.tasksCalendar.focusRecurrence .task.recurrence { opacity: 1 !important; }
+tasksCalendar.focusDailyNote .task { opacity: .25 !important; }
+.tasksCalendar.focusDailyNote .task.dailyNote { opacity: 1 !important; }
+
+/************ Mini mode ************/
+.tasksCalendar.mini { max-width: 500px !important; margin: 0 auto; }
+.tasksCalendar.mini .grid { height: 400px !important; }
+.tasksCalendar.mini .gridHead,
+.tasksCalendar.mini .cellName,
+.tasksCalendar.mini .task,
+.tasksCalendar.mini .wrapperButton { font-size: 9px !important; }
+.tasksCalendar.mini .wrappers:before,
+.tasksCalendar.mini .grid:before { font-size: 70px !important; }
+
+/************ No week number layout ************/
+.tasksCalendar.noWeekNr .wrapperButton,
+.tasksCalendar.noWeekNr .gridHead:first-child { visibility: hidden !important; width: 0 !important; }
+.tasksCalendar.noWeekNr .wrapper {
+  grid-template-columns: 0px 1fr 1fr 1fr 1fr 1fr 1fr 1fr !important;
+}
+.tasksCalendar.noWeekNr .gridHeads {
+  grid-template-columns: 0px 1fr 1fr 1fr 1fr 1fr 1fr 1fr !important;
+}
+.tasksCalendar.noWeekNr .list .weekNr { display: none !important; }
+
+/************ Line clamp options ************/
+.tasksCalendar.lineClamp1 .task .inner { -webkit-line-clamp: 1 !important; white-space: nowrap !important; }
+.tasksCalendar.lineClamp2 .task .inner { -webkit-line-clamp: 2 !important; }
+.tasksCalendar.lineClamp3 .task .inner { -webkit-line-clamp: 3 !important; }
+.tasksCalendar.noLineClamp .task .inner { display: block !important; }
+
+/************ Mobile ************/
+body.is-mobile .tasksCalendar .gridHead,
+body.is-mobile .tasksCalendar .cellName,
+body.is-mobile .tasksCalendar .task { font-size: 9px; }
+body.is-mobile .tasksCalendar[view='week']:not(.style4) .cellName,
+body.is-mobile .tasksCalendar[view='week']:not(.style4) .task { font-size: 13px !important; }
+body.is-mobile .tasksCalendar .statisticPopup li { font-size: 13px !important; }
+
+/************ Custom colours ************/
+.tasksCalendar .task.due {
+  --task-background: rgba(100,190,255,.18);
+  --task-color: #64beff;
+  --dark-task-text-color: #d8e9ff;
+  --light-task-text-color: #1b2836;
+}
+.tasksCalendar .task.scheduled {
+  --task-background: rgba(255,184,77,.18);
+  --task-color: #ffb84d;
+  --dark-task-text-color: #ffe7c2;
+  --light-task-text-color: #2f2314;
+}
+
+/************ Dark theme polish ************/
+body.theme-dark .tasksCalendar {
+  --hc-text: #ECEFF4;
+  --hc-border: rgba(255,255,255,.14);
+  --hc-soft: rgba(255,255,255,.06);
+  --hc-soft-2: rgba(255,255,255,.10);
+  --cal-text: #ECEFF4;
+  --cal-faint: #AEB6C3;
+  --cal-border: rgba(255,255,255,.14);
+  --cal-soft: rgba(255,255,255,.06);
+}
+body.theme-dark .tasksCalendar .buttons { margin-bottom: 6px; }
+body.theme-dark .tasksCalendar button {
+  background: var(--hc-soft);
+  border-color: var(--hc-border);
+  color: var(--hc-text);
+}
+body.theme-dark .tasksCalendar button:hover { background: var(--hc-soft-2); }
+
+body.theme-dark .tasksCalendar[view='month'] .gridHeads {
+  border-color: var(--hc-border);
+  background: var(--hc-soft);
+}
+body.theme-dark .tasksCalendar[view='month'] .gridHead {
+  color: var(--hc-text);
+  border-left: 1px solid var(--hc-border);
+}
+body.theme-dark .tasksCalendar[view='month'] .wrapper { border-color: var(--hc-border); background: transparent; }
+body.theme-dark .tasksCalendar .cell {
+  background: rgba(255,255,255,.03);
+  border: 1px solid var(--hc-border);
+  border-radius: 8px;
+}
+body.theme-dark .tasksCalendar .cell.today .cellName{
+  display:inline-block; color:#fff !important; background:#FF3B30;
+  border-radius:999px; padding:0 8px; line-height:18px; height:18px; font-weight:700;
+}
+
+/* Chip-like tasks */
+body.theme-dark .tasksCalendar .task { opacity: 1; border-radius: 10px; }
+body.theme-dark .tasksCalendar .task .description{
+  color: var(--cal-text) !important;
+  background: rgba(255,255,255,.10);
+  padding: 2px 10px; border-radius: 10px; font-weight: 600;
+}
+
+/* Left colour bar */
+body.theme-dark .tasksCalendar .task::before{
+  content:""; display:inline-block; width: 6px; height: 16px; border-radius: 3px; margin-right: 6px;
+}
+body.theme-dark .tasksCalendar .task.due::before        { background: #84C5FF; }
+body.theme-dark .tasksCalendar .task.scheduled::before  { background: #FFB85C; }
+body.theme-dark .tasksCalendar .task.overdue::before    { background: #FF3B30; }
+body.theme-dark .tasksCalendar .task.start::before      { background: #B28DFF; }
+body.theme-dark .tasksCalendar .task.recurrence::before { background: #4CD964; }
+
+/* Overdue pill tint */
+body.theme-dark .tasksCalendar .task.overdue .description{ background: rgba(255,59,48,.16); }
+body.theme-dark .tasksCalendar .task.due .description{ background: rgba(132,197,255,.16); }
+body.theme-dark .tasksCalendar .task.scheduled .description{ background: rgba(255,184,92,.16); }
+body.theme-dark .tasksCalendar .task.start .description{ background: rgba(178,141,255,.16); }
+body.theme-dark .tasksCalendar .task.recurrence .description{ background: rgba(76,217,100,.16); }
+
+/************ Watermark off by default ************/
+.tasksCalendar .wrappers:before,
+.tasksCalendar .grid:before,
+.tasksCalendar .list:before { display: none !important; }
+
+/* === Prev / Next: 원래 SVG 숨기고 글리프만 사용 === */
+.tasksCalendar button.previous svg,
+.tasksCalendar button.next svg {
+  display: none !important;
+}
+.tasksCalendar button.previous::before { content: "‹"; font-size: 20px; }
+.tasksCalendar button.next::before     { content: "›"; font-size: 20px; }
+
+/* === Month는 원래 달력 SVG 유지 === */
+.tasksCalendar button.monthView svg {
+  display: inline !important;
+}
+
+/* === Week/Day는 텍스트 라벨 (아이콘 제거) === */
+.tasksCalendar button.weekView svg,
+.tasksCalendar button.listView svg {
+  display: none !important;
+}
+.tasksCalendar button.weekView::after { content: "Week"; }
+.tasksCalendar button.listView::after { content: "Day";  }
+
+/* === ‘전체 일정(agenda)’ & ‘통계(statistic)’: 리스트(세 줄) 아이콘으로 통일 === */
+/* 둘 다 기존 SVG는 숨기고 글리프로 대체 */
+.tasksCalendar button.statistic svg,
+.tasksCalendar button.dailyNote svg {
+  display: none !important;
+}
+.tasksCalendar button.statistic::before,
+.tasksCalendar button.dailyNote::before {
+  content: "≡";                /* 세 줄 아이콘 느낌 */
+  font-size: 18px;
+  line-height: 1;
+  display: inline-block;
+}
+
+/* 왼쪽의 그 ‘overdue?’로 보이던 맨 왼쪽 버튼이 statistic이면 모양 동일화 */
+.tasksCalendar button.statistic {
+  min-width: 36px;
+  height: 36px;
+  border-radius: 9px;
+}
+
+/* 오른쪽 ‘전체 일정(agenda)’ 버튼 크기 맞춤 */
+.tasksCalendar button.dailyNote {
+  min-width: 36px;
+  height: 36px;
+  border-radius: 9px;
+}
+
+/* 활성 뷰 스타일 유지(색만 강조) */
+.tasksCalendar[view='list']  button.listView,
+.tasksCalendar[view='week']  button.weekView,
+.tasksCalendar[view='month'] button.monthView {
+  background: var(--background-modifier-active-hover);
+  color: #fff;
+}
+
+/* === 1) Filter/Statistic/Agenda 를 '리스트(세 줄)' SVG로 통일 === */
+/* 내부 원래 SVG 숨김 */
+.tasksCalendar button.filter svg,
+.tasksCalendar button.statistic svg,
+.tasksCalendar button.dailyNote svg {
+  display: none !important;
+}
+
+/* data-URI SVG 사용: 세 줄 아이콘 */
+:root {
+  --tasks-list-svg: url("data:image/svg+xml;utf8,\
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>\
+<line x1='4' y1='6' x2='20' y2='6'/>\
+<line x1='4' y1='12' x2='20' y2='12'/>\
+<line x1='4' y1='18' x2='20' y2='18'/>\
+</svg>");
+}
+
+/* 아이콘 렌더: SVG 마스크로 그려서 테마 색상 따라가게 */
+.tasksCalendar button.filter::before,
+.tasksCalendar button.statistic::before,
+.tasksCalendar button.dailyNote::before {
+  content: "";
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  -webkit-mask-image: var(--tasks-list-svg);
+  mask-image: var(--tasks-list-svg);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  background-color: currentColor;
+}
+
+/* 버튼 크기 맞춤 */
+.tasksCalendar button.filter,
+.tasksCalendar button.statistic,
+.tasksCalendar button.dailyNote {
+  min-width: 36px;
+  height: 36px;
+  border-radius: 9px;
+}
+
+/* === 2) 칩(이벤트/태스크) 한 줄 고정 & 줄갈라짐 방지 === */
+/* 칩 컨테이너를 플렉스 한 줄로 */
+.tasksCalendar .task {
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  margin: 4px 4px;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* 왼쪽 색 바만 남기고 모서리 장식 제거(두께/높이 안정화) */
+.tasksCalendar .task::before {
+  content: "";
+  width: 4px;
+  height: 14px;
+  border-radius: 2px;
+  flex: 0 0 4px;
+  margin-right: 6px;
+}
+.tasksCalendar .task.due::before        { background: #84C5FF; }
+.tasksCalendar .task.scheduled::before  { background: #FFB85C; }
+.tasksCalendar .task.overdue::before    { background: #FF3B30; }
+.tasksCalendar .task.start::before      { background: #B28DFF; }
+.tasksCalendar .task.recurrence::before { background: #4CD964; }
+
+/* 내부 텍스트 영역을 한 줄로 고정 */
+.tasksCalendar .task .inner {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  white-space: nowrap !important;
+  text-overflow: ellipsis;
+  -webkit-line-clamp: unset !important;   /* 이전 라인클램프 무력화 */
+}
+
+/* 시간이랑 제목이 줄바꿈 안 나게 */
+.tasksCalendar .task .description {
+  display: inline-block !important;
+  background: transparent !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+
+/* 노트/아이콘 줄은 완전히 제거 */
+.tasksCalendar .task .note,
+.tasksCalendar .task .icon {
+  display: none !important;
+}
+
+/* 주말/오늘 표시 등 레이아웃 영향 없게 셀 스크롤 줄 최소화 */
+.tasksCalendar .cellContent { padding: 4px 2px; }
+.tasksCalendar .cellContent::-webkit-scrollbar { display: none; }
+
+/* === 3) Prev/Next 글리프만 사용(원래 SVG 비활성) === */
+.tasksCalendar button.previous svg,
+.tasksCalendar button.next svg { display: none !important; }
+.tasksCalendar button.previous::before { content: "‹"; font-size: 20px; }
+.tasksCalendar button.next::before     { content: "›"; font-size: 20px; }
+
+/* === 4) View 버튼: Month 아이콘 유지, Week/Day는 라벨만 === */
+.tasksCalendar button.monthView svg { display: inline !important; }
+.tasksCalendar button.weekView svg,
+.tasksCalendar button.listView svg { display: none !important; }
+.tasksCalendar button.weekView::after { content: "Week"; }
+.tasksCalendar button.listView::after { content: "Day"; }
+
+/* 활성 뷰 하이라이트 유지 */
+.tasksCalendar[view='month'] button.monthView,
+.tasksCalendar[view='week']  button.weekView,
+.tasksCalendar[view='list']  button.listView {
+  background: var(--background-modifier-active-hover);
+  color: #fff;
+}
+
+/* 버튼 높이/폭 통일(세그먼트가 줄 안 갈라지게) */
+.tasksCalendar .viewBtn,
+.tasksCalendar button.monthView,
+.tasksCalendar button.weekView,
+.tasksCalendar button.listView {
+  min-width: 64px;
+  height: 36px;
+  padding: 0 12px;
+}
